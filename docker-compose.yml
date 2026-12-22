@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: feilong
+      POSTGRES_PASSWORD: feilong
+      POSTGRES_DB: feilong
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  coturn:
+    image: coturn/coturn:4.6
+    network_mode: host
+    command:
+      - "-c"
+      - "/etc/coturn/turnserver.conf"
+    volumes:
+      - ./deploy/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+
+  signaling:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      FEILONG_ADDR: ":8080"
+      DATABASE_URL: postgres://feilong:feilong@postgres:5432/feilong?sslmode=disable
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: change-me
+      TURN_SECRET: dev-turn-secret
+      TURN_URIS: stun:stun.l.google.com:19302,turn:host.docker.internal:3478
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  pgdata:

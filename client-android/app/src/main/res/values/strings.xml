@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_desc">Feilong 用无障碍服务在你明确同意的远程会话里注入点击和滑动。会话外不会操作屏幕。</string>
+</resources>

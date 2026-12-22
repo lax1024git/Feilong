@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FeilongSignalingEnvelope",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": { "type": "string" },
+    "id": { "type": "string" },
+    "payload": { "type": "object" }
+  }
+}

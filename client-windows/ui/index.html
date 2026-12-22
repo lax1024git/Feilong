@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Feilong</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #141a22;
+      --line: #243041;
+      --text: #eef3f8;
+      --muted: #8b9bb0;
+      --orange: #ff7a1a;
+      --blue: #3b82f6;
+      --danger: #e11d48;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 22px; background: linear-gradient(90deg, #121820, #1a2330);
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { font-size: 18px; margin: 0; letter-spacing: 0.5px; }
+    #status { color: var(--muted); font-size: 13px; }
+    .banner {
+      display: none; background: #b45309; color: #fff;
+      padding: 12px 22px; align-items: center; justify-content: space-between;
+    }
+    .banner.on { display: flex; }
+    main {
+      display: grid; grid-template-columns: 380px 1fr;
+      min-height: calc(100vh - 52px);
+    }
+    aside {
+      padding: 20px; background: var(--panel);
+      border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .hero {
+      background: #0f141c; border: 1px solid var(--line);
+      border-radius: 14px; padding: 18px 16px; text-align: center;
+    }
+    .hero label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .code {
+      font-size: 48px; letter-spacing: 10px; font-weight: 700;
+      font-variant-numeric: tabular-nums; color: #fff; padding: 8px 0 14px;
+    }
+    .section-title {
+      font-size: 12px; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 1px; margin-top: 4px;
+    }
+    .row { display: flex; gap: 8px; }
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: #0f141c; color: #fff; outline: none;
+    }
+    input:focus { border-color: var(--orange); }
+    input.invite {
+      font-size: 28px; letter-spacing: 8px; text-align: center; font-weight: 700;
+    }
+    button {
+      padding: 11px 14px; border: 0; border-radius: 10px;
+      background: var(--blue); color: #fff; cursor: pointer; font-weight: 600;
+    }
+    button.primary { background: var(--orange); width: 100%; font-size: 15px; }
+    button.ghost { background: #243041; }
+    button.danger { background: var(--danger); }
+    button.full { width: 100%; }
+    details.settings {
+      border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: #0f141c;
+    }
+    details.settings summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
+    details.settings .fields { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .log {
+      font-size: 12px; color: var(--muted); white-space: pre-wrap;
+      min-height: 48px; max-height: 140px; overflow: auto;
+      background: #0f141c; border-radius: 10px; padding: 10px; border: 1px solid var(--line);
+    }
+    .stage {
+      position: relative; background: #000; display: grid; place-items: center;
+    }
+    .stage .hint {
+      position: absolute; color: var(--muted); text-align: center; padding: 24px; pointer-events: none;
+    }
+    #screen { width: 100%; height: 100%; object-fit: contain; background: #000; pointer-events: none; }
+    #screen.active { pointer-events: auto; }
+    .modal { display: none; position: fixed; inset: 0; background: #000a; place-items: center; pointer-events: none; z-index: 40; }
+    .modal.on { display: grid; pointer-events: auto; }
+    .card {
+      background: #1e293b; padding: 28px; border-radius: 16px; min-width: 340px;
+      border: 1px solid var(--line);
+    }
+    .card h3 { margin: 0 0 10px; }
+    .card p { color: var(--muted); }
+    .card .actions { display: flex; gap: 10px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Feilong 远程桌面</h1>
+    <span id="status">未连接</span>
+  </header>
+  <div id="banner" class="banner">
+    <strong>正在被远程控制 · 对方可看到本机屏幕并操作</strong>
+    <button class="danger" onclick="hangup()">结束会话</button>
+  </div>
+  <main>
+    <aside>
+      <div class="hero">
+        <label>本机会话码（给对方输入）</label>
+        <div class="code" id="code">------</div>
+        <button class="primary" onclick="hostCode()">开始被控 / 刷新会话码</button>
+      </div>
+
+      <div class="section-title">控制另一台设备</div>
+      <input id="inviteCode" class="invite" placeholder="______" maxlength="6" />
+      <button class="full" onclick="invite()">立即连接</button>
+      <button class="ghost full" onclick="hangup()">断开</button>
+
+      <details class="settings" id="settingsBox">
+        <summary>账号与信令设置</summary>
+        <div class="fields">
+          <input id="server" value="http://127.0.0.1:8080" placeholder="信令地址" />
+          <input id="email" placeholder="邮箱" />
+          <input id="password" type="password" placeholder="密码（至少 6 位）" />
+          <input id="devname" placeholder="设备名" value="Windows PC" />
+          <div class="row">
+            <button class="ghost full" onclick="reg()">注册</button>
+            <button class="ghost full" onclick="loginOnly()">登录</button>
+          </div>
+        </div>
+      </details>
+      <div class="log" id="log"></div>
+    </aside>
+    <section class="stage">
+      <div class="hint" id="stageHint">远程画面将显示在这里<br/>被控时保持本窗口运行即可</div>
+      <img id="screen" alt="远程画面" />
+    </section>
+  </main>
+  <div id="modal" class="modal">
+    <div class="card">
+      <h3>允许远程控制？</h3>
+      <p id="incoming"></p>
+      <div class="actions">
+        <button class="primary" onclick="accept()">允许</button>
+        <button class="ghost" onclick="reject()">拒绝</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const api = window.__TAURI__;
+    if (!api) {
+      document.getElementById('log').textContent = '错误：未加载 Tauri，请使用 Feilong.exe 打开。';
+    }
+    const invoke = api ? api.core.invoke : async () => { throw new Error('无 Tauri'); };
+    const listen = api ? api.event.listen : async () => {};
+    const LS = 'feilong.ui.v1';
+
+    function loadPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(LS) || '{}');
+        if (p.server) document.getElementById('server').value = p.server;
+        if (p.email) document.getElementById('email').value = p.email;
+        if (p.password) document.getElementById('password').value = p.password;
+        if (p.devname) document.getElementById('devname').value = p.devname;
+        if (p.settingsClosed) document.getElementById('settingsBox').open = false;
+        else document.getElementById('settingsBox').open = !p.email;
+      } catch (_) {}
+    }
+    function savePrefs() {
+      localStorage.setItem(LS, JSON.stringify({
+        server: document.getElementById('server').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+        devname: document.getElementById('devname').value.trim() || 'Windows PC',
+        settingsClosed: true
+      }));
+    }
+    loadPrefs();
+
+    const log = (m) => {
+      const el = document.getElementById('log');
+      el.textContent = String(m) + '\n' + el.textContent;
+    };
+    async function call(name, args) {
+      try {
+        return await invoke(name, args);
+      } catch (e) {
+        log('错误: ' + (e?.message || e));
+        throw e;
+      }
+    }
+    const creds = () => ({
+      email: document.getElementById('email').value.trim(),
+      password: document.getElementById('password').value,
+      server: document.getElementById('server').value.trim()
+    });
+    async function reg() {
+      savePrefs();
+      log(JSON.stringify(await call('register_account', { creds: creds() })));
+      document.getElementById('status').textContent = '已注册并登录';
+    }
+    async function loginOnly() {
+      savePrefs();
+      await call('login', { creds: creds() });
+      document.getElementById('status').textContent = '已登录';
+      log('登录成功');
+    }
+    async function hostCode() {
+      try {
+        savePrefs();
+        document.getElementById('status').textContent = '正在准备…';
+        const r = await call('boot_and_code', {
+          creds: creds(),
+          name: document.getElementById('devname').value || 'Windows PC'
+        });
+        const code = r && r.code;
+        if (code) {
+          document.getElementById('code').textContent = code;
+          document.getElementById('status').textContent = '等待对方连接';
+          document.getElementById('settingsBox').open = false;
+          log('会话码 ' + code);
+        } else {
+          log('未返回会话码: ' + JSON.stringify(r));
+        }
+      } catch (e) {}
+    }
+    async function invite() {
+      savePrefs();
+      const code = document.getElementById('inviteCode').value.trim();
+      if (code.length < 6) { log('请输入 6 位会话码'); return; }
+      try {
+        await call('boot_and_invite', { creds: creds(), name: document.getElementById('devname').value || 'Windows PC', code });
+        document.getElementById('status').textContent = '正在连接…';
+        document.getElementById('stageHint').textContent = '正在连接远程画面…';
+        log('已发起连接 ' + code);
+      } catch (e) {}
+    }
+    async function accept() {
+      document.getElementById('modal').classList.remove('on');
+      await call('accept_session');
+      document.getElementById('banner').classList.add('on');
+      document.getElementById('status').textContent = '正在被控制';
+    }
+    async function reject() {
+      document.getElementById('modal').classList.remove('on');
+      await call('reject_session');
+    }
+    function resetUi() {
+      document.getElementById('banner').classList.remove('on');
+      document.getElementById('modal').classList.remove('on');
+      const s = document.getElementById('screen');
+      s.removeAttribute('src');
+      s.classList.remove('active');
+      document.getElementById('stageHint').style.display = '';
+      document.getElementById('stageHint').innerHTML = '远程画面将显示在这里<br/>被控时保持本窗口运行即可';
+      if (document.getElementById('status').textContent === '正在被控制' ||
+          document.getElementById('status').textContent === '正在连接…') {
+        document.getElementById('status').textContent = '等待新会话码…';
+      }
+    }
+    async function hangup() {
+      resetUi();
+      try { await call('hangup'); } catch (e) {}
+    }
+    listen('signal', (e) => {
+      const m = e.payload || {};
+      log(m.type || JSON.stringify(m));
+      if (m.type === 'session.code' && m.payload && m.payload.code) {
+        document.getElementById('code').textContent = m.payload.code;
+        document.getElementById('status').textContent = '等待对方连接';
+        log('新会话码 ' + m.payload.code + '（可再次连接）');
+      }
+      if (m.type === 'session.incoming') {
+        document.getElementById('incoming').textContent = (m.payload.fromName || '设备') + ' 请求控制本机';
+        document.getElementById('modal').classList.add('on');
+      }
+      if (m.type === 'session.accepted') {
+        document.getElementById('status').textContent = '会话已建立';
+      }
+      if (m.type === 'session.hangup' || m.type === 'session.rejected') resetUi();
+      if (m.type === 'error') log('信令错误: ' + JSON.stringify(m.payload || m));
+    });
+    listen('error', (e) => log('错误: ' + e.payload));
+    listen('session-ended', () => resetUi());
+    const screen = document.getElementById('screen');
+    listen('frame', (e) => {
+      screen.src = 'data:image/jpeg;base64,' + e.payload;
+      screen.classList.add('active');
+      document.getElementById('stageHint').style.display = 'none';
+      document.getElementById('status').textContent = '控制中';
+    });
+    const sendPtr = (a, ev, extra={}) => {
+      const r = screen.getBoundingClientRect();
+      if (!r.width) return;
+      const x = (ev.clientX - r.left) / r.width;
+      const y = (ev.clientY - r.top) / r.height;
+      invoke('send_ctrl', { msg: { t: 'mouse', a, x, y, ...extra } });
+    };
+    screen.addEventListener('mousemove', (e) => sendPtr('move', e));
+    screen.addEventListener('mousedown', (e) => sendPtr('down', e, { b: e.button === 2 ? 'right' : 'left' }));
+    screen.addEventListener('mouseup', (e) => sendPtr('up', e, { b: e.button === 2 ? 'right' : 'left' }));
+    screen.addEventListener('wheel', (e) => sendPtr('wheel', e, { dy: e.deltaY }));
+    screen.addEventListener('contextmenu', (e) => e.preventDefault());
+    window.addEventListener('keydown', (e) => invoke('send_ctrl', { msg: { t: 'key', a: 'down', code: e.code, text: e.key.length === 1 ? e.key : null } }));
+    window.addEventListener('keyup', (e) => invoke('send_ctrl', { msg: { t: 'key', a: 'up', code: e.code } }));
+  </script>
+</body>
+</html>

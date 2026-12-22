@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF0B0F14">
+
+    <ScrollView
+        android:id="@+id/homePane"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:id="@+id/hostBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFB45309"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="10dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="正在被远程控制"
+                    android:textColor="#FFFFFFFF" />
+
+                <Button
+                    android:id="@+id/btnHostHangup"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="断开" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="4dp"
+                android:text="Feilong"
+                android:textColor="#FFFF7A1A"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="16dp"
+                android:text="远程协助 · 对标 UU 的一键连接"
+                android:textColor="#FF8B9BB0"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FF141A22"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="控制电脑"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/inputInvite"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:hint="输入 6 位会话码"
+                    android:inputType="number"
+                    android:letterSpacing="0.2"
+                    android:maxLength="6"
+                    android:textColor="#FFFFFFFF"
+                    android:textColorHint="#FF94A3B8"
+                    android:textSize="28sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnInvite"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="#FFFF7A1A"
+                    android:text="连接"
+                    android:textColor="#FFFFFFFF" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="#FF141A22"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="本机被控"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/textCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="8dp"
+                    android:text="------"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="40sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnHost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="获取会话码（授权投屏）" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/settingsHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="#FF1A2330"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="账号与信令设置"
+                    android:textColor="#FF8B9BB0" />
+
+                <TextView
+                    android:id="@+id/settingsToggle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="展开"
+                    android:textColor="#FFFF7A1A" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/settingsPane"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FF141A22"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/inputServer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="信令地址"
+                    android:inputType="textUri"
+                    android:textColor="#FFFFFFFF"
+                    android:textColorHint="#FF94A3B8" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="6dp"
+                    android:text="夜神必须填 http://10.0.3.2:8080（局域网 IP 在模拟器里通常不通）。真机才填 http://192.168.32.183:8080"
+                    android:textColor="#FFFF7A1A"
+                    android:textSize="12sp" />
+
+                <EditText
+                    android:id="@+id/inputEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="邮箱"
+                    android:inputType="textEmailAddress"
+                    android:textColor="#FFFFFFFF"
+                    android:textColorHint="#FF94A3B8" />
+
+                <EditText
+                    android:id="@+id/inputPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="密码"
+                    android:inputType="textPassword"
+                    android:textColor="#FFFFFFFF"
+                    android:textColorHint="#FF94A3B8" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnRegister"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="注册" />
+
+                    <Button
+                        android:id="@+id/btnLogin"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="登录" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnBoot"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="注册设备并连接" />
+
+                <Button
+                    android:id="@+id/btnA11y"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="打开无障碍（被控注入点击）" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/textLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:minHeight="72dp"
+                android:textColor="#FF94A3B8"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:id="@+id/remotePane"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FF000000"
+        android:visibility="gone">
+
+        <com.feilong.app.ui.RemoteScreenView
+            android:id="@+id/remoteScreen"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#FF000000" />
+
+        <TextView
+            android:id="@+id/zoomBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_margin="12dp"
+            android:background="#99000000"
+            android:paddingLeft="10dp"
+            android:paddingTop="4dp"
+            android:paddingRight="10dp"
+            android:paddingBottom="4dp"
+            android:text="100%"
+            android:textColor="#FFFFFFFF"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/connectingMask"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#CC0B0F14"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ProgressBar
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:indeterminate="true" />
+
+            <TextView
+                android:id="@+id/connectingText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="正在连接电脑画面…"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/kbPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#F01C1C1C"
+                android:orientation="vertical"
+                android:padding="8dp"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/inputKeys"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="输入文字后点发送"
+                    android:textColor="#FFFFFFFF"
+                    android:textColorHint="#FF94A3B8" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button android:id="@+id/btnSendText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="发送" />
+                    <Button android:id="@+id/btnBackspace" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="退格" />
+                    <Button android:id="@+id/btnEnter" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="回车" />
+                    <Button android:id="@+id/btnEsc" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Esc" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="#EE141414">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button android:id="@+id/btnKb" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="键盘" />
+                    <Button android:id="@+id/btnMouseLeft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="左键" />
+                    <Button android:id="@+id/btnMouseRight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="右键" />
+                    <Button android:id="@+id/btnWheel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="滚轮" />
+                    <Button android:id="@+id/btnZoom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="放大" />
+                    <Button android:id="@+id/btnQuality" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="画质·均衡" />
+                    <Button android:id="@+id/btnLand" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="横屏" />
+                    <Button android:id="@+id/btnHangup" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="断开" android:textColor="#FFFF5A5A" />
+                </LinearLayout>
+            </HorizontalScrollView>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
